@@ -81,13 +81,14 @@ export function XpengLogo({ className = "h-5 w-auto" }) {
 }
 
 export default function Navbar({ onOpenTestDrive, onSelectModel }) {
-  const { scrollTo } = useSmoothScroll();
+  const { scrollTo, lockScroll, unlockScroll } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState(0);
   const [query, setQuery] = useState("");
   const drawerRef = useRef(null);
+  const searchOverlayRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -95,6 +96,12 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen && !searchOpen) return;
+    lockScroll();
+    return () => unlockScroll();
+  }, [menuOpen, searchOpen, lockScroll, unlockScroll]);
 
   useEffect(() => {
     if (!menuOpen || !drawerRef.current) return;
@@ -107,6 +114,57 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
     }, drawerRef);
     return () => ctx.revert();
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!searchOpen || !searchOverlayRef.current) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setSearchOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        searchOverlayRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.26, ease: "power2.out" }
+      );
+      gsap.fromTo(
+        ".search-panel",
+        { y: -18, scale: 0.985, opacity: 0 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.38,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+      gsap.fromTo(
+        ".search-line",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.45, delay: 0.08, ease: "power3.out" }
+      );
+      gsap.fromTo(
+        ".search-row",
+        { y: 10, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          stagger: 0.04,
+          duration: 0.32,
+          delay: 0.08,
+          ease: "power2.out",
+          clearProps: "transform",
+        }
+      );
+    }, searchOverlayRef);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      ctx.revert();
+    };
+  }, [searchOpen]);
 
   const navigateTo = (target, modelId) => {
     setMenuOpen(false);
@@ -192,7 +250,8 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
       {menuOpen && (
         <div
           ref={drawerRef}
-          className="fixed inset-0 z-[70] flex flex-col justify-between bg-[#0c0d0f] p-5 sm:p-10 overflow-y-auto"
+          data-lenis-prevent
+          className="fixed inset-0 z-[70] flex flex-col justify-between bg-[#0c0d0f] p-5 sm:p-10 overflow-y-auto overscroll-contain"
         >
           <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between border-b border-white/10 pb-4">
             <XpengLogo className="h-4 w-auto text-white" />
@@ -360,14 +419,16 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
 
       {searchOpen && (
         <div
-          className="fixed inset-0 z-[75] flex items-start justify-center bg-black/80 px-4 pt-20 sm:pt-24"
+          ref={searchOverlayRef}
+          data-lenis-prevent
+          className="fixed inset-0 z-[75] flex items-start justify-center bg-black/80 px-4 pt-20 sm:pt-24 overflow-y-auto overscroll-contain"
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="w-full max-w-xl border border-white/15 bg-[#121316] p-5 sm:p-6 shadow-2xl"
+            className="search-panel w-full max-w-xl border border-white/15 bg-[#121316] p-5 sm:p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+            <div className="relative flex items-center gap-3 pb-4">
               <Search className="h-4 w-4 text-[#b89b5e]" />
               <input
                 type="text"
@@ -380,10 +441,13 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
               <button
                 type="button"
                 onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
                 className="btn-sweep btn-sweep-soft p-1.5 text-white/50 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
+              <span className="absolute bottom-0 left-0 right-0 h-[1px] bg-white/10" />
+              <span className="search-line absolute bottom-0 left-0 right-0 h-[1px] origin-left bg-[#b89b5e]/70" />
             </div>
             <div className="mt-4 space-y-2">
               {filteredModels.map((m) => (
@@ -391,7 +455,7 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
                   key={m.id}
                   type="button"
                   onClick={() => navigateTo("#models", m.id)}
-                  className="btn-sweep btn-sweep-soft flex w-full items-center justify-between border border-white/5 bg-white/[0.02] px-4 py-3 text-left hover:border-[#b89b5e]/50"
+                  className="search-row btn-sweep btn-sweep-soft flex w-full items-center justify-between border border-white/5 bg-white/[0.02] px-4 py-3 text-left hover:border-[#b89b5e]/50"
                 >
                   <div>
                     <p className="font-display text-lg font-bold uppercase text-white">
@@ -402,6 +466,11 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
                   <span className="text-xs text-[#b89b5e]">{m.specs.range}</span>
                 </button>
               ))}
+              {filteredModels.length === 0 && (
+                <p className="py-6 text-center text-xs text-white/45">
+                  No matching XPENG models found.
+                </p>
+              )}
             </div>
           </div>
         </div>

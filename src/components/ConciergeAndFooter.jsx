@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, MapPin, X } from "lucide-react";
 import { UAE_SHOWROOMS, XPENG_MODELS } from "@/data/xpengModels";
 import { XpengLogo } from "./Navbar";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 import WritingText from "./WritingText";
 
 export function DiagonalShowrooms({ onOpenTestDrive }) {
@@ -140,12 +141,19 @@ export function DiagonalShowrooms({ onOpenTestDrive }) {
 }
 
 export function TestDriveModal({ isOpen, onClose, initialModelId }) {
+  const { lockScroll, unlockScroll } = useSmoothScroll();
   const [modelId, setModelId] = useState(initialModelId || "p7-plus");
   const [emirate, setEmirate] = useState("Dubai");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    lockScroll();
+    return () => unlockScroll();
+  }, [isOpen, lockScroll, unlockScroll]);
 
   if (!isOpen) return null;
 
@@ -156,11 +164,13 @@ export function TestDriveModal({ isOpen, onClose, initialModelId }) {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4"
+      data-lenis-prevent
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 overscroll-contain"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl border border-white/15 bg-[#101115] p-6 sm:p-9 shadow-2xl max-h-[90vh] overflow-y-auto"
+        data-lenis-prevent
+        className="relative w-full max-w-xl border border-white/15 bg-[#101115] p-6 sm:p-9 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <button

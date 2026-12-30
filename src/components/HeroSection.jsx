@@ -172,7 +172,7 @@ export default function HeroSection({ onSelectModel, onOpenTestDrive }) {
       {/* Background Cinema Film or Editorial Photo with subtle drag motion */}
       <div
         ref={mediaLayerRef}
-        className="absolute inset-0 will-change-transform"
+        className="absolute inset-0"
       >
         {hasVideo ? (
           <video
@@ -184,6 +184,8 @@ export default function HeroSection({ onSelectModel, onOpenTestDrive }) {
             muted
             loop
             playsInline
+            disablePictureInPicture
+            disableRemotePlayback
             preload="metadata"
             className="h-full w-full object-cover object-center pointer-events-none"
           />
@@ -196,7 +198,7 @@ export default function HeroSection({ onSelectModel, onOpenTestDrive }) {
             preload={activeIndex === 0}
             draggable={false}
             sizes="100vw"
-            className="object-cover object-center pointer-events-none transition-transform duration-[8000ms] ease-out scale-105"
+            className="object-cover object-center pointer-events-none"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-black/25 to-black/55" />
@@ -256,7 +258,7 @@ export default function HeroSection({ onSelectModel, onOpenTestDrive }) {
         </div>
 
         {/* Bottom Editorial Display Headline & Actions */}
-        <div ref={textRef} className="grid gap-6 lg:grid-cols-12 lg:items-end will-change-transform">
+        <div ref={textRef} className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <WritingText
               key={`eyebrow-${activeModel.id}`}

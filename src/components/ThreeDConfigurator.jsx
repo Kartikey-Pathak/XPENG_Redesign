@@ -16,7 +16,7 @@ const CAMERA_PRESETS = [
   { id: "top", label: "Overhead", pos: [-2.2, 5.1, 2.8] },
 ];
 
-function CameraRig({ presetPos }) {
+function CameraRig({ presetPos, cancelSignal }) {
   const { camera } = useThree();
   const targetVec = useRef(new THREE.Vector3(...presetPos));
   const animating = useRef(false);
@@ -25,6 +25,12 @@ function CameraRig({ presetPos }) {
     targetVec.current.set(...presetPos);
     animating.current = true;
   }, [presetPos]);
+
+  useEffect(() => {
+    if (cancelSignal > 0) {
+      animating.current = false;
+    }
+  }, [cancelSignal]);
 
   useFrame((_, delta) => {
     if (!animating.current) return;
@@ -55,6 +61,7 @@ export default function ThreeDConfigurator({
   const [lightsOn, setLightsOn] = useState(true);
   const [isSpinning, setIsSpinning] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [cancelSignal, setCancelSignal] = useState(0);
 
   useEffect(() => {
     setIsMobile(window.innerWidth < 768);
@@ -223,17 +230,21 @@ export default function ThreeDConfigurator({
                   <meshBasicMaterial color="#b89b5e" transparent opacity={0.4} />
                 </mesh>
 
-                <CameraRig presetPos={cameraPreset.pos} />
+                <CameraRig presetPos={cameraPreset.pos} cancelSignal={cancelSignal} />
                 <OrbitControls
                   enablePan={false}
                   enableZoom={!isMobile}
+                  enableDamping
+                  dampingFactor={0.075}
+                  rotateSpeed={isMobile ? 0.7 : 0.85}
                   minDistance={3.4}
                   maxDistance={9.2}
                   maxPolarAngle={Math.PI / 2 - 0.06}
                   minPolarAngle={0.22}
                   autoRotate={autoRotate}
-                  autoRotateSpeed={0.75}
+                  autoRotateSpeed={0.65}
                   target={[0, 0.72, 0]}
+                  onStart={() => setCancelSignal((c) => c + 1)}
                 />
               </Canvas>
             </Suspense>

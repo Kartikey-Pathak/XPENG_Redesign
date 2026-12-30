@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
  * Fluid GPU-composited writing reveal:
  * - mode="chars": delicate letter-by-letter writing for short eyebrows & display titles
  * - mode="words": smooth left-to-right masked ink-reveal per word for multi-word headlines
- * Uses GSAP over static spans (zero React state re-renders, zero layout shift).
+ * Zero React re-renders and zero permanent will-change GPU layer bloat.
  */
 export default function WritingText({
   text,
@@ -42,11 +42,11 @@ export default function WritingText({
                 opacity: 1,
                 y: 0,
                 clipPath: "inset(0 0% 0 0)",
-                duration: 0.42,
-                stagger: stagger ?? 0.022,
+                duration: 0.4,
+                stagger: stagger ?? 0.02,
                 delay,
                 ease: "power2.out",
-                clearProps: "transform,clipPath",
+                clearProps: "transform,clipPath,opacity",
               },
             }
           : {
@@ -55,11 +55,11 @@ export default function WritingText({
                 opacity: 1,
                 y: 0,
                 clipPath: "inset(0 0% 0 0)",
-                duration: 0.65,
-                stagger: stagger ?? 0.07,
+                duration: 0.6,
+                stagger: stagger ?? 0.065,
                 delay,
                 ease: "power3.out",
-                clearProps: "transform,clipPath",
+                clearProps: "transform,clipPath,opacity",
               },
             };
 
@@ -85,10 +85,7 @@ export default function WritingText({
           {words.map((word, wIdx) => (
             <span key={`${word}-${wIdx}`} className="inline-block whitespace-nowrap">
               {word.split("").map((char, cIdx) => (
-                <span
-                  key={`${cIdx}-${char}`}
-                  className="wt-unit inline-block will-change-transform"
-                >
+                <span key={`${cIdx}-${char}`} className="wt-unit inline-block">
                   {char}
                 </span>
               ))}
@@ -106,7 +103,7 @@ export default function WritingText({
       <span aria-hidden="true">
         {words.map((word, idx) => (
           <span key={`${word}-${idx}`} className="inline-block">
-            <span className="wt-unit inline-block will-change-transform">{word}</span>
+            <span className="wt-unit inline-block">{word}</span>
             {idx < words.length - 1 && "\u00A0"}
           </span>
         ))}

@@ -119,8 +119,13 @@ a {
   z-index: -1;
   transform: translate3d(-102%, 0, 0);
   transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
   pointer-events: none;
+}
+
+.btn-sweep:hover::before,
+.btn-sweep:active::before,
+.btn-sweep.touch-sweep::before {
+  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {

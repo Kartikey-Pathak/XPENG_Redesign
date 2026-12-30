@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,6 +10,8 @@ gsap.registerPlugin(ScrollTrigger);
 const SmoothScrollContext = createContext({
   lenis: null,
   scrollTo: () => {},
+  lockScroll: () => {},
+  unlockScroll: () => {},
 });
 
 export function useSmoothScroll() {
@@ -18,6 +20,7 @@ export function useSmoothScroll() {
 
 export default function SmoothScrollProvider({ children }) {
   const lenisRef = useRef(null);
+  const lockCountRef = useRef(0);
   const [lenisInstance, setLenisInstance] = useState(null);
 
   useEffect(() => {
@@ -67,6 +70,13 @@ export default function SmoothScrollProvider({ children }) {
     gsap.ticker.add(tickerFn);
     gsap.ticker.lagSmoothing(0);
 
+    // Refresh ScrollTrigger once web fonts finish settling
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
+    }
+
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       gsap.ticker.remove(tickerFn);
@@ -75,8 +85,27 @@ export default function SmoothScrollProvider({ children }) {
     };
   }, []);
 
-  const scrollTo = (target, options = {}) => {
+  const lockScroll = useCallback(() => {
+    lockCountRef.current += 1;
+    if (lockCountRef.current === 1) {
+      lenisRef.current?.stop();
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    }
+  }, []);
+
+  const unlockScroll = useCallback(() => {
+    lockCountRef.current = Math.max(0, lockCountRef.current - 1);
+    if (lockCountRef.current === 0) {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      lenisRef.current?.start();
+    }
+  }, []);
+
+  const scrollTo = useCallback((target, options = {}) => {
     if (lenisRef.current) {
+      lenisRef.current.start();
       lenisRef.current.scrollTo(target, {
         offset: -32,
         duration: 0.95,
@@ -85,10 +114,12 @@ export default function SmoothScrollProvider({ children }) {
     } else if (typeof target === "string") {
       document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
     }
-  };
+  }, []);
 
   return (
-    <SmoothScrollContext.Provider value={{ lenis: lenisInstance, scrollTo }}>
+    <SmoothScrollContext.Provider
+      value={{ lenis: lenisInstance, scrollTo, lockScroll, unlockScroll }}
+    >
       {children}
     </SmoothScrollContext.Provider>
   );

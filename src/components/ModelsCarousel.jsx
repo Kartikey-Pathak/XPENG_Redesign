@@ -206,7 +206,7 @@ export default function ModelsCarousel({ selectedModelId, onSelectModel, onOpenT
             <div
               ref={watermarkRef}
               style={{ transform: "translate3d(0, -50%, 0)" }}
-              className="pointer-events-none select-none absolute inset-x-0 top-1/2 text-center font-display text-[6.5rem] sm:text-[14rem] font-extrabold uppercase leading-none tracking-tighter text-black/[0.04] will-change-transform"
+              className="pointer-events-none select-none absolute inset-x-0 top-1/2 text-center font-display text-[6.5rem] sm:text-[14rem] font-extrabold uppercase leading-none tracking-tighter text-black/[0.04]"
             >
               {currentModel.code}
             </div>
@@ -222,7 +222,7 @@ export default function ModelsCarousel({ selectedModelId, onSelectModel, onOpenT
 
             <div
               ref={carWrapperRef}
-              className="model-car-main relative z-10 w-full max-w-[760px] aspect-[16/7] mx-8 sm:mx-16 will-change-transform [mask-image:radial-gradient(ellipse_92%_86%_at_50%_50%,black_76%,transparent_100%)]"
+              className="model-car-main relative z-10 w-full max-w-[760px] aspect-[16/7] mx-8 sm:mx-16 [mask-image:radial-gradient(ellipse_92%_86%_at_50%_50%,black_76%,transparent_100%)]"
             >
               <Image
                 key={currentModel.studioProfile}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -113,11 +113,11 @@ function AeroWheel({ position, radius, isSpinning }) {
     <group position={position}>
       <group ref={wheelRef}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius, radius, 0.26, 28]} />
+          <cylinderGeometry args={[radius, radius, 0.26, 22]} />
           <meshStandardMaterial color="#121418" roughness={0.78} metalness={0.12} />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[radius * 0.72, radius * 0.72, 0.27, 24]} />
+          <cylinderGeometry args={[radius * 0.72, radius * 0.72, 0.27, 20]} />
           <meshStandardMaterial color="#232830" roughness={0.3} metalness={0.85} />
         </mesh>
         {spokes.map((idx) => (
@@ -156,6 +156,12 @@ export default function XpengVehicleMesh({
     () => createExtrudedBody(spec.points, spec.width - 0.28),
     [spec]
   );
+
+  useEffect(() => {
+    return () => {
+      bodyGeometry.dispose();
+    };
+  }, [bodyGeometry]);
 
   const isMpv = bodyType === "mpv";
   const isSuv = bodyType === "suv" || bodyType === "coupe-suv";
