@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import SmoothScrollProvider, { useSmoothScroll } from "./SmoothScrollProvider";
+import Preloader from "./Preloader";
 import Navbar from "./Navbar";
 import HeroSection from "./HeroSection";
 import ModelsCarousel from "./ModelsCarousel";
@@ -51,6 +52,7 @@ function XpengContent() {
 
   return (
     <>
+      <Preloader />
       <Navbar
         onOpenTestDrive={() => setTestDriveOpen(true)}
         onSelectModel={(id) => setSelectedModelId(id)}
