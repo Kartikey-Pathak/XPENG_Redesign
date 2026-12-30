@@ -1,26 +1,257 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-obsidian: #0c0d0f;
+  --bg-surface: #131518;
+  --bg-ivory: #f7f6f2;
+  --accent-champagne: #b89b5e;
+  --accent-champagne-dark: #977d46;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-obsidian);
+  color: #ffffff;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* Minimal luxury scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0c0d0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2c2f36;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-champagne);
+}
+
+/* Lamborghini-inspired hexagonal polygon clip */
+.clip-hex {
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+
+/* O'Gara-inspired chamfered active button */
+.clip-chamfer {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+/* Hide scrollbars on horizontal touch rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* GPU-friendly frosted editorial surface (disabled blur on mobile for 60fps scroll) */
+.editorial-glass {
+  background: rgba(14, 15, 18, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 768px) {
+  .editorial-glass {
+    background: rgba(14, 15, 18, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+/* Offscreen rendering optimization for smooth mobile scrolling */
+.perf-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+/* ==========================================================================
+   FLUID LEFT-TO-RIGHT LIQUID BUTTON SWEEP (Desktop Hover + Mobile Tap)
+   ========================================================================== */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translate3d(-102%, 0, 0);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-sweep:hover::before {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+/* Triggered on mobile click/tap (via :active and JS .touch-sweep pulse) */
+.btn-sweep:active {
+  transform: scale(0.975);
+}
+
+.btn-sweep:active::before,
+.btn-sweep.touch-sweep::before {
+  transform: translate3d(0%, 0, 0);
+}
+
+/* Champagne gold sweep -> dark text */
+.btn-sweep-gold::before {
+  background-color: #b89b5e;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-sweep-gold:hover {
+    color: #0c0d0f !important;
+    border-color: #b89b5e !important;
+  }
+}
+
+.btn-sweep-gold:active,
+.btn-sweep-gold.touch-sweep {
+  color: #0c0d0f !important;
+  border-color: #b89b5e !important;
+}
+
+/* Crisp white sweep -> dark text */
+.btn-sweep-white::before {
+  background-color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-sweep-white:hover {
+    color: #0c0d0f !important;
+    border-color: #ffffff !important;
+  }
+}
+
+.btn-sweep-white:active,
+.btn-sweep-white.touch-sweep {
+  color: #0c0d0f !important;
+  border-color: #ffffff !important;
+}
+
+/* Deep obsidian sweep -> white text (for light Models section) */
+.btn-sweep-dark::before {
+  background-color: #0c0d0f;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-sweep-dark:hover {
+    color: #ffffff !important;
+    border-color: #0c0d0f !important;
+  }
+}
+
+.btn-sweep-dark:active,
+.btn-sweep-dark.touch-sweep {
+  color: #ffffff !important;
+  border-color: #0c0d0f !important;
+}
+
+/* Deep bronze sweep for primary gold CTA on white */
+.btn-sweep-bronze::before {
+  background-color: #745d2f;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-sweep-bronze:hover {
+    color: #ffffff !important;
+  }
+}
+
+.btn-sweep-bronze:active,
+.btn-sweep-bronze.touch-sweep {
+  color: #ffffff !important;
+}
+
+/* Subtle sheen sweep for pills, icon circles & cards on dark */
+.btn-sweep-soft::before {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(184, 155, 94, 0.22) 100%
+  );
+}
+
+/* Subtle sheen sweep for pills & icon buttons on light */
+.btn-sweep-soft-dark::before {
+  background: rgba(12, 13, 15, 0.08);
+}
+
+/* Tactile press helper for non-sweep elements */
+.tactile {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    opacity 220ms ease;
+}
+
+.tactile:active {
+  transform: scale(0.975);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-sweep::before {
+    transition: none;
+  }
+}
+
+@keyframes studio-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(220%, 0, 0);
+  }
+}
+
+.studio-loader-bar {
+  animation: studio-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
 }
