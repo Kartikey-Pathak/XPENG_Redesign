@@ -1,10 +1,56 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { Menu, X, Search, ArrowUpRight } from "lucide-react";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { XPENG_MODELS } from "@/data/xpengModels";
+
+const NAV_ITEMS = [
+  {
+    index: "01",
+    label: "Flagship Showcase",
+    href: "#hero",
+    subtitle: "XPENG X9, P7+, G9 & G6 Cinema Film",
+    image: "/images/official/x9-hero.webp",
+  },
+  {
+    index: "02",
+    label: "Vehicle Models",
+    href: "#models",
+    subtitle: "Studio Elevations, Trims & Performance",
+    image: "/images/official/p7plus-hero.webp",
+  },
+  {
+    index: "03",
+    label: "3D Configurator",
+    href: "#studio-3d",
+    subtitle: "Bespoke Finishes & Real-Time 360° Studio",
+    image: "/images/editorial/x9-desert-hero.jpg",
+  },
+  {
+    index: "04",
+    label: "Craft & Ownership",
+    href: "#intelligence",
+    subtitle: "Nappa Architecture & Connected App",
+    image: "/images/editorial/p7plus-macro-cockpit.jpg",
+  },
+  {
+    index: "05",
+    label: "Beyond Roads",
+    href: "#ecosystem",
+    subtitle: "XPENG AeroHT eVTOL & 800V Fast Charging",
+    image: "/images/editorial/aeroht-x2.jpg",
+  },
+  {
+    index: "06",
+    label: "UAE Showrooms",
+    href: "#showrooms",
+    subtitle: "Dubai • Abu Dhabi • Sharjah Lounges",
+    image: "/images/editorial/g6-gallery.jpg",
+  },
+];
 
 export function XpengLogo({ className = "h-5 w-auto" }) {
   return (
@@ -39,6 +85,7 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState(0);
   const [query, setQuery] = useState("");
   const drawerRef = useRef(null);
 
@@ -165,28 +212,106 @@ export default function Navbar({ onOpenTestDrive, onSelectModel }) {
                 Navigation
               </p>
               <nav className="flex flex-col">
-                {[
-                  { label: "Flagship Showcase", href: "#hero" },
-                  { label: "Vehicle Models", href: "#models" },
-                  { label: "3D Configurator", href: "#studio-3d" },
-                  { label: "Craft & Ownership", href: "#intelligence" },
-                  { label: "Beyond Roads", href: "#ecosystem" },
-                  { label: "UAE Showrooms", href: "#showrooms" },
-                ].map((item) => (
-                  <button
-                    key={item.href}
-                    type="button"
-                    onClick={() => navigateTo(item.href)}
-                    className="drawer-item btn-sweep btn-sweep-soft group flex items-center justify-between border-b border-white/10 px-2 py-3 text-left font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-white/90 hover:text-[#b89b5e]"
-                  >
-                    <span>{item.label}</span>
-                    <ArrowUpRight className="h-5 w-5 opacity-40 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
-                  </button>
-                ))}
+                {NAV_ITEMS.map((item, idx) => {
+                  const active = hoveredNav === idx;
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onMouseEnter={() => setHoveredNav(idx)}
+                      onFocus={() => setHoveredNav(idx)}
+                      onClick={() => navigateTo(item.href)}
+                      className="drawer-item btn-sweep btn-sweep-soft group flex items-center justify-between border-b border-white/10 px-2 py-3 text-left font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-white/90 hover:text-[#b89b5e]"
+                    >
+                      <span className="flex items-baseline gap-3 transition-transform duration-300 ease-out group-hover:translate-x-2">
+                        <span className="font-sans text-[11px] font-medium tracking-[0.2em] text-white/35 group-hover:text-[#b89b5e]">
+                          {item.index}
+                        </span>
+                        <span>{item.label}</span>
+                      </span>
+                      <span className="flex items-center gap-3">
+                        <span
+                          className={`hidden sm:block lg:hidden relative h-10 w-16 overflow-hidden border border-white/15 transition-opacity duration-300 ${
+                            active ? "opacity-100" : "opacity-45"
+                          }`}
+                        >
+                          <Image
+                            src={item.image}
+                            alt={item.label}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                          />
+                        </span>
+                        <ArrowUpRight className="h-5 w-5 opacity-40 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
+                      </span>
+                    </button>
+                  );
+                })}
               </nav>
             </div>
 
-            <div className="lg:col-span-6 space-y-4">
+            <div className="lg:col-span-6 space-y-5">
+              {/* High-Quality Live Crossfading Editorial Preview Card (Desktop) */}
+              <div className="drawer-item hidden lg:block">
+                <p className="text-[11px] uppercase tracking-[0.28em] text-[#b89b5e] mb-2.5">
+                  Section Preview
+                </p>
+                <div
+                  onClick={() => navigateTo(NAV_ITEMS[hoveredNav].href)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ")
+                      navigateTo(NAV_ITEMS[hoveredNav].href);
+                  }}
+                  className="group relative aspect-[16/8.2] w-full overflow-hidden border border-white/15 bg-[#121317] cursor-pointer"
+                >
+                  {NAV_ITEMS.map((item, idx) => {
+                    const isVisible = hoveredNav === idx;
+                    return (
+                      <div
+                        key={item.href}
+                        className={`absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                          isVisible
+                            ? "opacity-100 scale-100"
+                            : "opacity-0 scale-105 pointer-events-none"
+                        }`}
+                      >
+                        <Image
+                          src={item.image}
+                          alt={item.label}
+                          fill
+                          sizes="45vw"
+                          className="object-cover object-center brightness-90 transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/15" />
+                      </div>
+                    );
+                  })}
+
+                  <div className="relative z-10 flex h-full flex-col justify-between p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="border border-white/20 bg-black/50 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.22em] text-[#b89b5e]">
+                        {NAV_ITEMS[hoveredNav].index} / 06
+                      </span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white transition-colors group-hover:bg-[#b89b5e] group-hover:text-black group-hover:border-[#b89b5e]">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-3xl font-bold uppercase tracking-tight text-white">
+                        {NAV_ITEMS[hoveredNav].label}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-white/75">
+                        {NAV_ITEMS[hoveredNav].subtitle}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <p className="drawer-item text-[11px] uppercase tracking-[0.28em] text-white/50">
                 The Electric Lineup
               </p>
